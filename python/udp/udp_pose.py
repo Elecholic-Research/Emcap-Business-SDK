@@ -88,6 +88,14 @@ class TimingItemV1:
         return bool(self.flags & 0x04)
 
     @property
+    def stationary_valid(self) -> bool:
+        return bool(self.flags & 0x10)
+
+    @property
+    def stationary(self) -> bool | None:
+        return bool(self.flags & 0x08) if self.stationary_valid else None
+
+    @property
     def field_quality_name(self) -> str:
         if not self.field_quality_valid:
             return "unknown"

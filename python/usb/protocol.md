@@ -200,7 +200,7 @@ Each 8-byte item:
 | Offset | Type | Field | Description |
 |---:|---|---|---|
 | 0 | uint16 | sensor_id | Same ID as the associated pose entry |
-| 2 | uint8 | diagnostic_flags | bit0 battery valid; bit1 field-quality valid; bit2 STALE; other bits zero |
+| 2 | uint8 | diagnostic_flags | bit0 battery valid; bit1 field-quality valid; bit2 STALE; bit3 stationary; bit4 stationary valid; bits5..7 zero |
 | 3 | uint8 | field_quality | 0 unknown, 1 green, 2 yellow, 3 red |
 | 4 | uint8 | battery_percent | 0..100; 0xFF unknown |
 | 5 | uint8 | rf_sequence | Last RF WORLD_POSE sequence; 0 when unavailable |
@@ -346,3 +346,7 @@ Their binary layouts differ and must not share a single frame parser.
 | Command response | Pose datagrams are not control responses | Separate type=80 ACK with a 24-byte payload |
 
 Mode 2 is not simply a UDP packet wrapped in COBS: it preserves core pose semantics while adding stream framing, session identity, and per-device freshness.
+
+### Tracker stationary extension (0x82)
+
+Diagnostic flags bit 3 is stationary and bit 4 is stationary_valid; bits 5..7 remain zero. Bit 3 is zero when invalid. A valid zero means stationary not confirmed, not necessarily moving. Stationary expires after one second without a newly accepted RF state. The pose message and item size are unchanged. Clients with strict reserved-bit validation must update before using this extension.

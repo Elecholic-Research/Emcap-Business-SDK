@@ -171,3 +171,7 @@ Type 3 的包头字段含义：
 对应 valid 位。客户 UI 对 unknown、启动、离线、无数据或质量检测关闭统一显示
 红色。Type 3 与 Type 1 可能独立丢包或乱序，应用应按发送方地址和 `seq` 关联，
 不得要求两者同时到达。
+
+### Tracker stationary extension (Type 3)
+
+Per-item uint16 timing_flags: bit 3 is stationary and bit 4 is stationary_valid. Invalid status clears both bits. A valid zero means stationary not confirmed, not necessarily moving. Stationary expires after one second without a newly accepted RF state. Type 1 and item sizes are unchanged.

@@ -182,7 +182,7 @@ payload_length = 8 * diagnostic_count
 |偏移|类型|字段|说明|
 |---:|---|---|---|
 |0|uint16|sensor_id|与关联位姿条目的ID一致|
-|2|uint8|diagnostic_flags|bit0电量有效；bit1磁场质量有效；bit2 STALE；其余为0|
+|2|uint8|diagnostic_flags|bit0电量有效；bit1磁场质量有效；bit2 STALE；bit3 stationary；bit4 stationary_valid；bits5..7=0|
 |3|uint8|field_quality|0未知，1绿，2黄，3红|
 |4|uint8|battery_percent|0..100；0xFF未知|
 |5|uint8|rf_sequence|最近RF WORLD_POSE序号；不可用为0|
@@ -317,3 +317,7 @@ assert zlib.crc32(decoded[:-4]) & 0xffffffff == expected_crc
 |命令应答|位姿数据报本身不是控制应答|独立type=80 ACK消息，载荷24字节|
 
 因此模式2不是简单给UDP包套COBS：核心位姿语义对齐，但增加了流式分帧、会话识别和逐设备新鲜度信息。
+
+### Tracker stationary extension (0x82)
+
+Diagnostic flags bit 3 is stationary and bit 4 is stationary_valid; bits 5..7 remain zero. Bit 3 is zero when invalid. A valid zero means stationary not confirmed, not necessarily moving. Stationary expires after one second without a newly accepted RF state. The pose message and item size are unchanged. Clients with strict reserved-bit validation must update before using this extension.

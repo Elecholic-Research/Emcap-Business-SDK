@@ -110,7 +110,7 @@ def parse_frame(data):
         last_id = -1
         for off in range(0, size, DIAG_ITEM.size):
             sid, df, quality, battery, rf, reserved = DIAG_ITEM.unpack_from(p, off)
-            if sid <= last_id or df & ~7 or quality > 3 or reserved:
+            if sid <= last_id or df & ~31 or (df & 8 and not df & 16) or quality > 3 or reserved:
                 raise ProtocolError('field_errors')
             if not df & 2 and quality:
                 raise ProtocolError('field_errors')
@@ -122,7 +122,8 @@ def parse_frame(data):
                 raise ProtocolError('field_errors')
             last_id = sid
             result['diagnostics'].append(dict(sensor_id=sid, diagnostic_flags=df,
-                field_quality=quality, battery_percent=battery, rf_sequence=rf))
+                field_quality=quality, battery_percent=battery, rf_sequence=rf,
+                stationary_valid=bool(df & 16), stationary=bool(df & 8) if df & 16 else None))
     return result
 
 
@@ -212,6 +213,8 @@ class SerialClient:
                                 pose["field_quality"] = item["field_quality"]
                                 pose["battery_percent"] = item["battery_percent"]
                                 pose["diagnostic_flags"] = item["diagnostic_flags"]
+                                pose["stationary"] = item["stationary"]
+                                pose["stationary_valid"] = item["stationary_valid"]
                 return stamp, frame
             if time.monotonic() >= deadline:
                 return None

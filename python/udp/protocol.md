@@ -193,3 +193,7 @@ second. Consumers must check the valid flags. Unknown, startup, offline, no-data
 and disabled-quality states are presented as red by the customer UI. Type 1 and
 Type 3 can be lost or reordered independently; correlate them by sender address
 and `seq` and do not require both to arrive.
+
+### Tracker stationary extension (Type 3)
+
+Per-item uint16 timing_flags: bit 3 is stationary and bit 4 is stationary_valid. Invalid status clears both bits. A valid zero means stationary not confirmed, not necessarily moving. Stationary expires after one second without a newly accepted RF state. Type 1 and item sizes are unchanged.
